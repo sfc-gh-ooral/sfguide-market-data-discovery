@@ -23,12 +23,7 @@ Firms license market, reference, and fundamentals data from vendors. Moving it t
 | **Join to my book** | Client holdings joined to vendor securities and prices: sector and country exposure before and after a merger, top names, exposure by advisor, and a sortable, filterable review queue of accounts above a 10% single-name guideline. Each account opens a drawer showing its pre-merger weights in the acquirer and the target, and can be sent to the advisor for review (kept in the browser session). | A firm view over the vendor tables (no copy) |
 | **Usage & value** | KPI tiles, a weekly stacked usage chart, upcoming renewals, and a license review table. Each dataset opens a drawer to record keep / review / cancel with a note, saved to a table in Live mode. | `ACCOUNT_USAGE.ACCESS_HISTORY` for one secondary column only; headline usage figures come from the synthetic `DATASET_USAGE_LOG` (live column), plus a synthetic 90-day usage log |
 
-On this synthetic data set, the walkthrough shows four planted findings (details in [`data/README.md`](data/README.md)):
-
-1. A 4-for-1 split makes the unadjusted close drop 75% overnight. The adjusted close is continuous, and `CORPORATE_ACTIONS` explains the gap.
-2. Asked for price history, the agent uses `CLOSE_ADJ` and cites the dictionary entry that says so.
-3. After Quillfield Semiconductor merges into Arvane Systems, Technology goes from 24.8% to 27.6% of client value. Accounts above a 10% guideline in ARVN go from 53 to 171.
-4. Two of seven licensed datasets, ESG scores and fund holdings, had three queries or fewer in 90 days.
+The synthetic data carries four planted findings, from a stock split that looks like a crash to two underused licenses; see [`data/README.md`](data/README.md).
 
 ## Prerequisites
 
@@ -85,23 +80,6 @@ The app never asks for credentials in the browser.
 
 Setup changes nothing that already exists.
 
-### Least privilege
-
-`MDD_DEMO_ROLE` owns the databases and warehouse. It reads `ACCESS_HISTORY` through `SNOWFLAKE.GOVERNANCE_VIEWER` only to build `LIVE_DATASET_ACCESS`, which is limited to the vendor tables. The app's `MDD_ANALYST_ROLE` gets:
-
-- On the vendor tables, exactly what `MDD_ACME_SHARE` carries: `USAGE` on the database and schema, and `SELECT` on the tables.
-- `SELECT` on the firm tables and views, the semantic view, and `LIVE_DATASET_ACCESS`. No account-wide `ACCOUNT_USAGE`.
-- `USAGE` on the search service and agent, and `SELECT, INSERT` on the review decisions table.
-- `SNOWFLAKE.CORTEX_USER` and `USAGE` on `MDD_WH`.
-
-The app connects with `USE SECONDARY ROLES NONE`, so those grants are the whole story.
-
-### About the share
-
-Snowflake doesn't let an account mount its own share ("self-sharing"). So this example plays both sides in one account. It creates the vendor's provider database and a real share, and the firm-side role gets the same grants the share carries and reads the provider tables directly. Either way, no vendor data is copied into the firm database: the Catalog shows **Vendor tables copied: 0**, counted from the firm database's `INFORMATION_SCHEMA` in live mode.
-
-To see it from the consumer side, add a second account (`ALTER SHARE MDD_ACME_SHARE ADD ACCOUNTS = <org>.<account>;`) and create a database from the share there. In production you'd mount the vendor's share or a [Snowflake Marketplace](https://docs.snowflake.com/en/user-guide/data-marketplace) listing. Then point the firm views, the semantic view, and the search service at the mounted database name instead of `ACME_MARKET_DATA`. A mounted share is read-only, so `CHANGE_TRACKING` for Cortex Search is the provider's choice.
-
 ## Expected cost and time
 
 Measured in our test account (XSMALL warehouse, November 2026, v2 rebuild):
@@ -118,7 +96,7 @@ Agent cost depends on the model chosen by `orchestration: auto` and on the quest
 
 ## Known limitations
 
-- One account plays both vendor and firm (see [About the share](#about-the-share)). Cross-account sharing and Marketplace listings aren't exercised here.
+- One account plays both vendor and firm (see [BUILD-GUIDE.md](BUILD-GUIDE.md#architecture)). Cross-account sharing and Marketplace listings aren't exercised here.
 - Daily prices come from a formula, not real markets. Splits, the merger, and the usage gaps are planted to tell the story.
 - `ACCESS_HISTORY` can lag by up to about 3 hours, and a new account has no 90-day history. The usage history is a synthetic log, and live mode adds a column with your account's real query counts.
 - Agent answers can vary between runs. The app shows the SQL and sources for every answer so you can check them. Charts are drawn from the agent's result table: one measure for bar charts, up to two price series for line charts.
@@ -135,9 +113,21 @@ Open this repository in [Cortex Code](https://docs.snowflake.com/en/user-guide/c
 - "Join this listing to my holdings table `<DB.SCHEMA.TABLE>` and build an exposure view by sector and country. Don't copy the shared data, and propose least-privilege grants first."
 - "Report which licensed datasets in `<DB>` have had no queries in the last 90 days, using `ACCESS_HISTORY`, and add the result to the Usage screen."
 
+For the full walkthrough, see [Build it with CoCo](BUILD-GUIDE.md#build-it-with-coco).
+
+## How it works
+
+- **Read in place.** The vendor's tables sit in a provider database behind a real share; firm views and the semantic view read them directly, and nothing is copied.
+- **Least privilege.** The app runs as `MDD_ANALYST_ROLE` with secondary roles off, holding only what the share carries plus the firm objects it needs.
+- **Agent with citations.** `MARKET_DATA_AGENT` searches the vendor dictionary with Cortex Search, then answers through Cortex Analyst on `MARKET_DATA_SV`.
+- **Split data layer.** Screens read through `lib/market-data.ts`: bundled JSON in Sample mode, `lib/live-data.ts` with bind variables in Live mode.
+
+For the architecture, KPI definitions, and how to adapt the pack with Cortex Code, see [BUILD-GUIDE.md](BUILD-GUIDE.md).
+
 ## Project layout
 
 ```text
+BUILD-GUIDE.md           Architecture, KPI definitions, build with CoCo, map your data
 app/                     Next.js App Router pages (catalog, dataset, ask, book, usage) and API routes
 components/              Tidemere shell (rail, share strip, dictionary palette), Guide agent panel, charts, tables, drawers
 lib/market-data.ts       The data interface every screen uses
