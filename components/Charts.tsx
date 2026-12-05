@@ -12,7 +12,8 @@ const tip = {
   labelStyle: { fontWeight: 600, marginBottom: 4 },
   cursor: { stroke: 'var(--rule)', fill: 'color-mix(in srgb, var(--link) 6%, transparent)' },
 };
-const legend = <Legend wrapperStyle={{ fontSize: 12, paddingTop: 6 }} iconType="circle" iconSize={8} />;
+// Legend text in muted ink so pale series (the ghost "before" bar) stay readable; the swatch keeps the series color.
+const legend = <Legend wrapperStyle={{ fontSize: 12, paddingTop: 6 }} iconType="circle" iconSize={8} formatter={(v) => <span style={{ color: 'var(--muted)' }}>{v}</span>} />;
 const compact = (v: number) => (Math.abs(v) >= 1e6 ? `${(v / 1e6).toFixed(1)}M` : Math.abs(v) >= 1e3 ? `${(v / 1e3).toFixed(0)}K` : String(v));
 
 type Datum = Record<string, string | number | null>;
@@ -28,7 +29,7 @@ export function LineSeries({ rows, x, series, names, height = 260, marker }: {
         <YAxis {...axis} width={52} tickFormatter={compact} />
         <Tooltip {...tip} />
         {series.length > 1 && legend}
-        {marker && <ReferenceLine x={marker.x} stroke="var(--rasp)" strokeDasharray="4 3" label={{ value: marker.label, position: 'insideTopRight', fill: 'var(--rasp)', fontSize: 11, fontWeight: 600 }} />}
+        {marker && <ReferenceLine x={marker.x} stroke="var(--rasp)" strokeDasharray="4 3" label={{ value: marker.label, position: 'insideTopLeft', fill: 'var(--rasp)', fontSize: 11, fontWeight: 600 }} />}
         {series.map((s, i) => <Line key={s} type="monotone" dataKey={s} name={names?.[s] ?? s} stroke={SERIES[i % SERIES.length]} strokeWidth={2} dot={false} activeDot={{ r: 4 }} isAnimationActive />)}
       </LineChart>
     </ResponsiveContainer>

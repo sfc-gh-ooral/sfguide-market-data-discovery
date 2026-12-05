@@ -152,7 +152,7 @@ export function PageHead({ eyebrow, title, children, right }: { eyebrow: string;
 }
 
 // ---------- sortable, filterable table ----------
-export type Col<T> = { key: string; label: string; num?: boolean; render?: (r: T) => ReactNode; value: (r: T) => string | number | null; hideSm?: boolean };
+export type Col<T> = { key: string; label: string; num?: boolean; render?: (r: T) => ReactNode; value: (r: T) => string | number | null; hideSm?: boolean; wide?: boolean };
 
 export function SortTable<T>({ rows, cols, initial, filter, onRow, rowKey, max = 200, empty = 'No rows match.', caption }: {
   rows: T[]; cols: Col<T>[]; initial?: { key: string; desc?: boolean }; filter?: string; onRow?: (r: T) => void; rowKey: (r: T) => string; max?: number; empty?: string; caption?: string;
@@ -177,7 +177,31 @@ export function SortTable<T>({ rows, cols, initial, filter, onRow, rowKey, max =
           <input className="field !pl-9" value={q} onChange={(e) => setQ(e.target.value)} placeholder={filter} aria-label={filter} />
         </div>
       )}
-      <div className="scroll-x inset !bg-transparent" style={{ maxHeight: 460, overflowY: 'auto' }}>
+      {/* Phones: one stacked row per record so every column, including hideSm ones, is visible. */}
+      <ul className="md:hidden inset !bg-transparent divide-y overflow-y-auto" style={{ maxHeight: '70vh', borderColor: 'var(--rule)' }} aria-label={caption}>
+        {shown.slice(0, max).map((r) => {
+          const body = (
+            <>
+              <div className="min-w-0 text-[13.5px]">{cols[0].render ? cols[0].render(r) : String(cols[0].value(r) ?? '–')}</div>
+              <dl className="grid grid-cols-2 gap-x-3 gap-y-1.5 mt-2">
+                {cols.slice(1).map((c) => (
+                  <div key={c.key} className={`min-w-0 ${c.wide ? 'col-span-2' : ''}`}>
+                    <dt className="text-[11px] font-semibold uppercase tracking-wide muted">{c.label}</dt>
+                    <dd className={`text-[13px] ${c.num ? 'tabular' : ''}`}>{c.render ? c.render(r) : String(c.value(r) ?? '–')}</dd>
+                  </div>
+                ))}
+              </dl>
+            </>
+          );
+          return (
+            <li key={rowKey(r)} style={{ borderColor: 'var(--rule)' }}>
+              {onRow ? <button type="button" className="w-full text-left p-3 block" onClick={() => onRow(r)}>{body}</button> : <div className="p-3">{body}</div>}
+            </li>
+          );
+        })}
+        {shown.length === 0 && <li className="muted text-center py-6">{empty}</li>}
+      </ul>
+      <div className="hidden md:block scroll-x inset !bg-transparent" style={{ maxHeight: 460, overflowY: 'auto' }}>
         <table className="tbl">
           {caption && <caption className="sr-only">{caption}</caption>}
           <thead><tr>{cols.map((c) => {
@@ -193,7 +217,7 @@ export function SortTable<T>({ rows, cols, initial, filter, onRow, rowKey, max =
           <tbody>
             {shown.slice(0, max).map((r) => (
               <tr key={rowKey(r)} className={onRow ? 'clickable' : ''} onClick={onRow ? () => onRow(r) : undefined}
-                tabIndex={onRow ? 0 : undefined} onKeyDown={onRow ? (e) => { if (e.key === 'Enter') onRow(r); } : undefined}>
+                tabIndex={onRow ? 0 : undefined} onKeyDown={onRow ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onRow(r); } } : undefined}>
                 {cols.map((c) => <td key={c.key} className={`${c.num ? 'text-right tabular' : ''} ${c.hideSm ? 'hidden md:table-cell' : ''}`}>{c.render ? c.render(r) : String(c.value(r) ?? '–')}</td>)}
               </tr>
             ))}
