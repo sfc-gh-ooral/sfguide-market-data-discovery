@@ -67,8 +67,8 @@ function Dataset() {
   const fieldCols: Col<DictEntry>[] = [
     { key: 'c', label: 'Field', value: (r) => r.column_name, render: (r) => <code className="font-semibold">{r.column_name}</code> },
     { key: 't', label: 'Type', value: (r) => r.data_type, render: (r) => <span className="mono text-[12px] muted">{r.data_type}</span>, hideSm: true },
-    { key: 'd', label: 'Meaning', value: (r) => r.description, render: (r) => <span className="text-[12.5px]">{r.description}</span> },
-    { key: 'e', label: 'Example', value: (r) => r.example, render: (r) => <span className="mono text-[12px]">{r.example}</span>, hideSm: true },
+    { key: 'd', label: 'Meaning', value: (r) => r.description, render: (r) => <span className="text-[12.5px]">{r.description}</span>, wide: true },
+    { key: 'e', label: 'Example', value: (r) => r.example, render: (r) => <span className="mono text-[12px]">{r.example}</span>, hideSm: true, wide: true },
   ];
 
   return (

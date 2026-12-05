@@ -19,6 +19,12 @@ export function ModeSwitch() {
     if (HOSTED_EXAMPLE) return done(false);
     fetch('/api/mode').then((r) => r.json()).then((j) => done(j.mode === 'live')).catch(() => done(false));
   }, []);
+  useEffect(() => {
+    if (!help) return;
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') setHelp(false); };
+    window.addEventListener('keydown', k);
+    return () => window.removeEventListener('keydown', k);
+  }, [help]);
   if (!mode) return null;
 
   const choose = (next: Mode) => {

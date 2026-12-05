@@ -85,7 +85,7 @@ function DictionaryPalette({ open, onClose }: { open: boolean; onClose: () => vo
         <div className="flex items-center gap-2.5 px-4 py-3" style={{ borderBottom: '1px solid var(--rule)' }}>
           <Search className="w-4 h-4 muted" aria-hidden />
           <input ref={input} value={q} onChange={(e) => { setQ(e.target.value); setSel(0); }} placeholder="Search 32 vendor fields: close, sector, ratio, ESG…"
-            className="flex-1 min-w-0 bg-transparent outline-none text-[14.5px]" aria-label="Search fields" />
+            className="flex-1 min-w-0 bg-transparent outline-none text-[14.5px] placeholder:text-muted" aria-label="Search fields" />
           <button className="btn btn-ghost !p-1" onClick={onClose} aria-label="Close"><X className="w-4 h-4" /></button>
         </div>
         <ul className="max-h-[52vh] overflow-y-auto p-2" role="listbox" aria-label="Matching fields">
@@ -115,19 +115,21 @@ function ShareStrip() {
   useEffect(() => { loadCatalog().then(setC, () => undefined); }, []);
   const asOf = c?.datasets.find((d) => d.id === 'prices_daily')?.freshness;
   return (
-    <div className="share-strip">
-      <div className="scroll-x">
+    <div className="share-strip md:flex md:items-center">
+      <div className="scroll-x md:flex-1 md:min-w-0">
         <div className="flex items-center gap-2 px-4 sm:px-6 py-2 text-[12px] w-max">
           <span className="lineage-node"><span className="w-2 h-2 rounded-full" style={{ background: 'var(--saffron)' }} aria-hidden />Acme Market Data <span className="muted">provider</span></span>
           <span className="lineage-flow" aria-hidden />
           <span className="lineage-node mono"><span className="dot dot-live" style={{ color: 'var(--link)' }} aria-hidden />MDD_ACME_SHARE · share created; consumers query it in place</span>
           <span className="lineage-flow" aria-hidden />
           <span className="lineage-node"><span className="w-2 h-2 rounded-full" style={{ background: 'var(--moss)' }} aria-hidden />Northwind Wealth <span className="muted">consumer</span></span>
-          <span className="muted pl-2">·</span>
-          <span><strong className="tabular">{c ? c.firmCopies : '–'}</strong> <span className="muted">vendor tables copied</span></span>
-          <span className="muted">·</span>
-          <span className="muted">prices as of <strong style={{ color: 'var(--ink)' }}>{asOf ? shortDate(asOf) : '–'}</strong></span>
         </div>
+      </div>
+      {/* The two numbers stay in view: their own line on phones, pinned right from md. */}
+      <div className="flex items-center gap-2 flex-wrap px-4 sm:px-6 md:pl-2 pb-2 md:py-2 text-[12px] md:flex-none">
+        <span><strong className="tabular">{c ? c.firmCopies : '–'}</strong> <span className="muted">vendor tables copied</span></span>
+        <span className="muted" aria-hidden>·</span>
+        <span className="muted">prices as of <strong style={{ color: 'var(--ink)' }}>{asOf ? shortDate(asOf) : '–'}</strong></span>
       </div>
     </div>
   );
@@ -177,7 +179,7 @@ function Frame({ children }: { children: ReactNode }) {
             </button>
             <button className="btn btn-ghost !p-2 lg:hidden" onClick={() => setPalette(true)} aria-label="Search fields"><Search className="w-4 h-4" /></button>
             <span className="hidden 2xl:inline-flex items-center gap-2 text-[12px] pl-1 pr-3 py-1 rounded-full" style={{ background: 'var(--surface-2)', border: '1px solid var(--rule)' }}>
-              <span className="w-6 h-6 rounded-full flex items-center justify-center text-[10.5px] font-bold text-white" style={{ background: 'var(--harbor)' }} aria-hidden>RA</span>
+              <span className="w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold text-white" style={{ background: 'var(--harbor)' }} aria-hidden>RA</span>
               Research analyst · Northwind Wealth
             </span>
             <ModeSwitch />

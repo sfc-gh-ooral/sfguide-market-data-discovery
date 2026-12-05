@@ -87,3 +87,13 @@ Looked at the landing pages and Try apps of Odometer (auto-finance portfolio ana
 ## Landing page (`docs/index.html`)
 
 Same tokens, fonts and logo. Hero: problem-first headline ("Your licensed market data is already in Snowflake. Your analysts just can't find the right field."), a one-paragraph scenario, the share lineage diagram, and two buttons (Try the example, View the repository). Then the four story beats as numbered "plates" with captioned screenshots, how it runs on Snowflake (capability by screen), requirements, time and cost, Customize with Cortex Code, and the disclaimer. Dark mode via `prefers-color-scheme`. No external scripts or fonts.
+
+## Phone and accessibility
+
+- **No key number behind sideways scroll.** `SortTable` is a table from `md`; below `md` each row is a stacked card that shows every column, including the `hideSm` ones (Value, Before, Per query, Last access). Mark long text columns `wide` so they span the card. The page itself never scrolls sideways at 390 px.
+- **Share strip.** The lineage pills may scroll inside the strip, but "vendor tables copied" and "prices as of" sit outside the scroller: their own line on phones, pinned right from `md`.
+- **Keyboard.** Clickable rows are real `<button>`s in the phone list; desktop table rows are focusable and open on Enter or Space. Drawers, the dictionary palette and the Live-mode help dialog close on Esc. Rail tooltips show on keyboard focus as well as hover.
+- **Text floor 11 px.** Rail and tab labels, `kbd` hints and the role avatar use 11 px; nothing functional is smaller.
+- **Contrast.** Placeholders use `muted` (not the browser default grey). Chart legend text is `muted` ink and only the swatch carries the series color, so pale series (the `ghost` "before" bar, the grey Data dictionary series) stay readable.
+- **Chart labels.** The split marker label sits on the right of the ex-date line, over the flat adjusted series, so it doesn't collide with the pre-split peak.
+- **Checks.** Run the detector at `--viewport 1440x900` and `--viewport 390x844` on Catalog, Dataset, Ask, My book and Usage, open a review row with the keyboard, and confirm no horizontal page scroll at 390 px. Aesthetic findings (overused font, side stripes, kicker above heading, nested cards) are deliberate parts of this identity and not treated as failures.
