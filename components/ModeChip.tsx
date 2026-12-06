@@ -5,6 +5,7 @@
 import { Database, FlaskConical, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { HOSTED_EXAMPLE } from '@/lib/hosted';
+import { useDialogKeys } from '@/lib/use-dialog-keys';
 import { type Mode, preferSample, setPreferredMode } from '@/lib/mode';
 
 const REPO = 'https://github.com/sfc-gh-ooral/sfguide-market-data-discovery';
@@ -19,12 +20,7 @@ export function ModeSwitch() {
     if (HOSTED_EXAMPLE) return done(false);
     fetch('/api/mode').then((r) => r.json()).then((j) => done(j.mode === 'live')).catch(() => done(false));
   }, []);
-  useEffect(() => {
-    if (!help) return;
-    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') setHelp(false); };
-    window.addEventListener('keydown', k);
-    return () => window.removeEventListener('keydown', k);
-  }, [help]);
+  useDialogKeys(help, () => setHelp(false));
   if (!mode) return null;
 
   const choose = (next: Mode) => {

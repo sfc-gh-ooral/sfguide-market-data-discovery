@@ -3,8 +3,9 @@
 // Tidemere UI kit: cards, KPI tiles with count-up and sparklines, status pills, capability
 // badges, a sortable and filterable table, drawers, skeletons, and a small markdown renderer.
 import { AlertTriangle, ArrowDown, ArrowUp, ChevronsUpDown, Database, Search, Sparkles, Timer, X } from 'lucide-react';
-import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useMemo, useState } from 'react';
 import type { Provenance } from '@/lib/types';
+import { useDialogKeys } from '@/lib/use-dialog-keys';
 
 export const money = (x: number): string => {
   if (x < 0) return `−${money(-x)}`;
@@ -244,18 +245,12 @@ export function RawTable({ columns, rows, max = 50 }: { columns: string[]; rows:
 
 // ---------- drawer (right on desktop, full sheet on phones) ----------
 export function Drawer({ open, onClose, title, sub, children }: { open: boolean; onClose: () => void; title: ReactNode; sub?: ReactNode; children: ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
-    window.addEventListener('keydown', k); ref.current?.focus();
-    return () => window.removeEventListener('keydown', k);
-  }, [open, onClose]);
+  useDialogKeys(open, onClose);
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
       <div className="absolute inset-0 sheet-backdrop" onClick={onClose} />
-      <div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label={typeof title === 'string' ? title : 'Details'}
+      <div tabIndex={-1} role="dialog" aria-modal="true" aria-label={typeof title === 'string' ? title : 'Details'}
         className="drawer relative h-full w-full sm:w-[460px] overflow-y-auto" style={{ background: 'var(--surface)', borderLeft: '1px solid var(--rule)' }}>
         <div className="sticky top-0 z-10 flex items-start justify-between gap-3 p-5 pb-4" style={{ background: 'var(--surface)', borderBottom: '1px solid var(--rule)' }}>
           <div className="min-w-0"><h2 className="font-display text-[18px] font-semibold">{title}</h2>{sub && <div className="text-[12.5px] muted mt-0.5">{sub}</div>}</div>
