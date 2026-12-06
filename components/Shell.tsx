@@ -8,6 +8,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { data } from '@/lib/client';
+import { useDialogKeys } from '@/lib/use-dialog-keys';
 import type { Catalog, DictEntry } from '@/lib/types';
 import { GuidePanel, GuideProvider, useGuide } from './Guide';
 import { ModeSwitch } from './ModeChip';
@@ -59,6 +60,7 @@ function DictionaryPalette({ open, onClose }: { open: boolean; onClose: () => vo
   const [sel, setSel] = useState(0);
   const { ask } = useGuide();
   const input = useRef<HTMLInputElement>(null);
+  useDialogKeys(open, onClose);
   useEffect(() => {
     if (!open) return;
     setQ(''); setSel(0); input.current?.focus();
@@ -77,7 +79,6 @@ function DictionaryPalette({ open, onClose }: { open: boolean; onClose: () => vo
       <div className="absolute inset-0 sheet-backdrop" onClick={onClose} />
       <div role="dialog" aria-modal="true" aria-label="Search the data dictionary" className="card rise relative w-full max-w-xl overflow-hidden"
         onKeyDown={(e) => {
-          if (e.key === 'Escape') onClose();
           if (e.key === 'ArrowDown') { e.preventDefault(); setSel((s) => Math.min(hits.length - 1, s + 1)); }
           if (e.key === 'ArrowUp') { e.preventDefault(); setSel((s) => Math.max(0, s - 1)); }
           if (e.key === 'Enter' && hits[sel]) pick(hits[sel]);
